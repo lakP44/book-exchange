@@ -89,7 +89,7 @@
         <button type="button" class="exm-google" data-a="google">${GOOGLE}Google로 계속하기</button>
         <p>내가 둔 책이 나에게 돌아오지 않도록 로그인하고 시작해요.</p>${PRIVACY}
         ${store.isOwner() ? '<div class="exm-links"><button type="button" data-a="go" data-v="owner">들어온 책 관리</button></div>' : ''}`;
-      return `${HELLO}<div class="exm-doors">${door('take', '책 받기', TAKE)}${door('give', '책 두기', `${GIVE} ${boss() ? '주인장은 하루 제한이 없어요.' : LIMIT}`)}</div>${err}
+      return `${HELLO}<div class="exm-doors">${door('take', '책 받기', TAKE)}${door('give', '책 두기', `${GIVE} ${LIMIT}`)}</div>${err}
         <div class="exm-links"><button type="button" data-a="go" data-v="mine">내 책 보기</button>${store.isOwner() ? '<button type="button" data-a="go" data-v="owner">들어온 책 관리</button>' : ''}</div>`;
     },
     book: () => `${step(`1 / ${steps()}`, 'guide')}<h3 tabindex="-1">어떤 책을 두고 갈까요?</h3>
@@ -131,7 +131,7 @@
       // 한 권을 둔 뒤: 오늘 더 둘 수 있으면 이어서 두는 버튼과 하루 세 권 안내를 함께 보여 준다
       const again = canGive() ? '<button type="button" class="exm-sub" data-a="give">한 권 더 두기</button>' : '';
       const left = again ? `</p><p>${LIMIT}` : '</p><p>오늘은 세 권을 모두 두었어요. 내일 또 둘 수 있어요.';
-      if (S.skip && boss()) return page('책을 잘 두었어요', '이 책이 어울리는 사람이 오면 건네줄게요. 주인장은 하루 제한 없이 이어서 넣을 수 있어요.', `<button type="button" class="exm-main" data-a="give">한 권 더 두기</button>${bye('그만할래요', 'exm-sub')}`);
+      if (S.skip && boss()) return page('책을 잘 두었어요', '이 책이 어울리는 사람이 오면 건네줄게요.', `<button type="button" class="exm-main" data-a="give">한 권 더 두기</button>${bye('그만할래요', 'exm-sub')}`);
       if (S.skip) return page('책을 잘 두었어요', `이 책이 어울리는 사람이 오면 ${S.line.trim() ? '쪽지와 함께 ' : ''}건네줄게요. 나도 한 권 받고 싶어지면 언제든 다시 들러 주세요.${left}`, bye('좋아요') + again);
       if (S.held) return page('조금 어렵거나 긴 책만 남아 있어요', `${S.only ? '' : '내 책은 잘 두었어요. '}지금 받을 수 있는 책은 그런 책뿐이에요. 그래도 괜찮다면 바로 꺼내 드릴게요.`, `<button type="button" class="exm-main" data-a="anyway">그래도 받을래요</button>${bye('다음에 받을게요', 'exm-sub')}`);
       if (!S.only) return page('책을 잘 두었어요', S.more ? `지금은 건네드릴 다른 책이 없어요. 새 책이 들어오면 언제든 받으러 와 주세요.${left}` : `오늘 받을 책은 이미 다 받았어요. 내일 또 받으러 와 주세요.${left}`, bye('좋아요') + again);
