@@ -69,7 +69,7 @@
   const err = '<p class="exm-err" role="alert"></p>';
   const PRIVACY = '<details class="exm-privacy"><summary>개인정보 안내</summary>구글에서 이메일 주소, 이름, 프로필 사진을 받아요. 같은 사람인지 확인하는 데만 쓰고 다른 사람에게는 보이지 않아요. 다른 사람에게는 책과 쪽지, 별명만 보여요. 둔 책은 ‘내 책 보기’에서 언제든 거둘 수 있어요. 그러면 쪽지와 별명은 사라지고, 이미 받아 간 사람에게는 책 제목과 지은이만 남아요. 로그인 기록까지 지우고 싶으면 인스타그램 @parallax.note 로 알려 주세요. 기록은 Supabase 서버에 보관해요.</details>';
   const HELLO = '<h3 tabindex="-1">두고 가도, 받아 가도 좋아요</h3>';
-  const TAKE = '누군가 두고 간 책 중에서 나에게 맞는 한 권을 골라 드려요.', GIVE = '좋아하는 책을 어울리는 사람에게 가도록 두고 가요.', LIMIT = '하루에 세 권까지 둘 수 있어요.';
+  const TAKE = '누군가 두고 간 책 중에서 나에게 맞는 한 권을 골라 드려요.', GIVE = '좋아하는 책을 두고 가요.', LIMIT = '하루에 세 권까지 둘 수 있어요.';
   const how = `<ul class="exm-how"><li><b>받기</b>${TAKE}</li><li><b>두기</b>${GIVE} ${LIMIT}</li></ul><p>하나만 해도 괜찮아요.</p>`;
   const door = (a, name, text) => `<button type="button" class="exm-door" data-a="${a}"><b>${name}</b><span>${text}</span></button>`;
   const lookup = (b, text) => `<a href="https://search.naver.com/search.naver?query=${encodeURIComponent(`${b.title} ${b.author || ''} 책`.replace(/\s+/g, ' '))}" target="_blank" rel="noopener noreferrer">${text}</a>`;
