@@ -19,20 +19,48 @@
   };
   const WANT = { unique: '독특한 상상', dive: '푹 빠질 이야기', laugh: '웃음', know: '새로운 지식', think: '오래 남는 생각', comfort: '위로와 용기' };
   const MAX = { moods: 3, wants: 2 };
-  const COLORS = ['#a8475a', '#2e6187', '#38795a', '#7a4b93', '#b4573f', '#2f7f73', '#94701f', '#5b4a86', '#3f7d8c', '#4d6b45'];
-  // 표지 그림: '이 책이 주는 것'마다 다르다. 색은 제목에서 정해져 같은 책은 늘 같은 색이다
-  const ART = {
-    comfort: '<circle cx="84" cy="98" r="15" fill="#fff" opacity=".75"/><path d="M0 146q34-26 66-8t54-6v40H0z" fill="#000" opacity=".22"/><path d="M0 160q40-16 74-4t46-2v18H0z" fill="#000" opacity=".28"/><path d="M34 150v-14l10-9 10 9v14z" fill="#fff" opacity=".85"/>',
-    dive: '<path d="M0 104q15-13 30 0t30 0 30 0 30 0v68H0z" fill="#fff" opacity=".2"/><path d="M0 124q15-13 30 0t30 0 30 0 30 0v48H0z" fill="#000" opacity=".2"/><path d="M0 146q15-13 30 0t30 0 30 0 30 0v26H0z" fill="#000" opacity=".28"/><path d="M52 101h26l-6 9H58zM65 74v24H52z" fill="#fff" opacity=".85"/>',
-    think: '<g fill="none" stroke="#fff" stroke-width="3"><circle cx="66" cy="124" r="8" opacity=".95"/><circle cx="66" cy="124" r="19" opacity=".7"/><circle cx="66" cy="124" r="30" opacity=".48"/><circle cx="66" cy="124" r="41" opacity=".28"/></g>',
-    laugh: '<circle cx="42" cy="112" r="15" fill="#fff" opacity=".85"/><circle cx="84" cy="128" r="22" fill="#000" opacity=".22"/><circle cx="54" cy="150" r="10" fill="#fff" opacity=".45"/><path d="M71 128q13 15 26 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>',
-    know: '<g fill="none" stroke="#fff" stroke-width="2" opacity=".6"><path d="M24 104 52 92 78 112 104 98M78 112 70 146 98 156M70 146 34 150"/></g><g fill="#fff"><circle cx="24" cy="104" r="4"/><circle cx="52" cy="92" r="5.500"/><circle cx="78" cy="112" r="7"/><circle cx="104" cy="98" r="4"/><circle cx="70" cy="146" r="5"/><circle cx="98" cy="156" r="4"/><circle cx="34" cy="150" r="4"/></g>',
-    unique: '<g fill="#fff"><circle cx="28" cy="98" r="1.8"/><circle cx="100" cy="90" r="2.2"/><circle cx="104" cy="150" r="1.6"/><circle cx="66" cy="124" r="23" opacity=".82"/></g><ellipse cx="66" cy="124" rx="40" ry="9" fill="none" stroke="#fff" stroke-width="3.5" transform="rotate(-16 66 124)"/>',
-  };
   const GOOGLE = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
   const key = t => t.replace(/\s/g, '').toLowerCase();
-  const color = b => { if (b.color) return b.color; let h = 2166136261; for (const c of key(b.title)) h = Math.imul(h ^ c.codePointAt(0), 16777619); return COLORS[(h >>> 0) % COLORS.length]; };
-  const cover = (b, cls = '') => `<div class="exm-cover ${cls}" style="--c:${color(b)}"><svg viewBox="0 0 120 172" aria-hidden="true">${ART[(b.wants || [])[0]] || ART.think}</svg><b${b.title.length > 12 ? ' class="long"' : ''}>${esc(b.title)}</b><span>${esc(b.author || '')}</span></div>`;
+  // 책은 모두 선물로 싸여 있다. 포장은 제목의 앞 두 글자로 정해져 같은 책은 늘 같은 포장이다
+  const LEAN = [1, -1.400, 1.400, -.9, 1, -1.600, 1.600, -.7, -1.100, .9]; // 그림 속 이름표의 기울기(도)
+  const wrap = b => { if (b.wrap != null) return b.wrap; let h = 2166136261; for (const c of [...key(b.title)].slice(0, 2)) h = Math.imul(h ^ c.codePointAt(0), 16777619); return (h >>> 0) % LEAN.length; };
+  // 이름표 글자: 제목과 지은이를 합친 높이가 이름표 안에 들어가는 가장 큰 크기. 단위는 모두 표지 너비에 대한 비율
+  const PEN = '"Nanum Pen Script"', ROOM = { w: .665, h: .455 }, ruler = document.createElement('canvas').getContext('2d');
+  function fit(title, author) {
+    ruler.font = `100px ${PEN},Hahmlet,serif`;
+    const wide = t => ruler.measureText(t).width / 100, space = wide(' '), words = title.split(/\s+/).map(wide);
+    const size = most => {
+      const a = author ? Math.max(.062, Math.min(most, ROOM.w / wide(author))) : 0, left = ROOM.h - (author ? a * 1.120 + .02 : 0);
+      for (let f = .25; f > .074; f -= .003) {
+        let n = 1, x = 0;
+        for (const w of words) { if (x && (x + space + w) * f > ROOM.w) { n += 1; x = w; } else x += (x ? space : 0) + w; }
+        if (Math.max(...words) * f <= ROOM.w && n * f * 1.020 <= left) return { f, a, n };
+      }
+      return { f: .073, a, n: Math.max(1, Math.floor(left / (.073 * 1.020))) }; // 아주 긴 제목은 들어가는 줄까지만 쓰고 … 로 줄인다
+    };
+    let r = size(.122);
+    if (r.f < .14) r = size(.09); // 제목이 길면 지은이가 자리를 내준다
+    return `--f:${r.f.toFixed(3)};--a:${r.a.toFixed(3)};--n:${r.n}`;
+  }
+  const label = b => `<b>${esc(b.title)}</b>${b.author ? `<span>${esc(b.author)}</span>` : ''}`;
+  const lean = i => `transform:rotate(${LEAN[i]}deg)`;
+  const cover = (b, cls = '') => { const i = wrap(b); return `<div class="exm-cover ${cls}" data-wrap="${i}"><img src="${box.gift('g', i)}" alt="" decoding="sync"><div class="exm-tag" aria-hidden="true" style="${fit(b.title, b.author || '')};${lean(i)}">${label(b)}</div></div>`; };
+  const thumb = b => `<div class="exm-cover"><img src="${box.gift('s', wrap(b))}" alt=""></div>`;
+  // 손글씨 글꼴은 창을 처음 열 때 부른다. 대문 첫 화면을 늦추지 않는다
+  let penSheet = null;
+  function pen(text) {
+    if (!penSheet) penSheet = new Promise(r => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap'; l.onload = l.onerror = r; document.head.appendChild(l); });
+    return penSheet.then(() => document.fonts.load(`20px ${PEN}`, text)).catch(() => {});
+  }
+  // 그림을 미리 받아 둔다. 책이 날아가는 도중에 빈 종이가 보이지 않게 한다
+  const kits = new Map();
+  function warm(kind, i) {
+    const src = box.gift(kind, i);
+    if (!kits.has(src)) { const im = new Image(); im.src = src; kits.set(src, { im, done: im.decode().catch(() => { kits.delete(src); }) }); }
+    return kits.get(src).done;
+  }
+  const ready = b => Promise.all([warm('g', wrap(b)), warm('f', wrap(b)), pen(b.title + (b.author || ''))]);
+  const soon = (p, ms) => Promise.race([p, wait(ms)]); // 연결이 느려도 오래 기다리지 않는다
   const people = m => (m.includes('any') ? '누구에게나 권하고 싶어' : m.filter(k => MOOD[k]).map(k => MOOD[k][1]).join(', ') + ' 사람에게');
   const traits = b => (b.hard && b.long ? '조금 어렵고 긴 책' : b.hard ? '조금 어려운 책' : b.long ? '긴 책' : '');
 
@@ -52,11 +80,11 @@
   let S, run = 0, busy = false, lastFocus = null, kept = null; // kept: 쓰다 만 책. 창을 닫았다 열어도 이어서 쓴다
   const FIELDS = ['title', 'author', 'line', 'name', 'moods', 'wants', 'hard', 'long', 'mood', 'want', 'hardOk', 'longOk', 'only', 'skip'];
   const blank = () => ({ title: '', author: '', line: '', name: store.name(), moods: [], wants: [], hard: false, long: false, mood: '', want: '', hardOk: false, longOk: false, only: false, skip: false, got: null, held: false, more: 0, room: 0, told: '', me: null });
-  const mine = () => ({ title: S.title.trim(), author: S.author.trim(), wants: S.wants });
+  const mine = () => ({ title: S.title.trim(), author: S.author.trim() });
 
   /* 무대: 우편함 그림 위에 '내 책'과 '나온 책'을 하나씩 숨겨 둔다 */
   function drawStage(give, got) {
-    const books = [give && { cls: 'in', color: color(give) }, got && { cls: 'out', color: color(got) }].filter(Boolean);
+    const books = [give && { cls: 'in', wrap: wrap(give) }, got && { cls: 'out', wrap: wrap(got) }].filter(Boolean);
     stage.innerHTML = `<svg class="exm-box" viewBox="${give || got ? '-30 22 300 328' : '-20 24 280 260'}" preserveAspectRatio="xMidYMid meet">${box.draw({ u: 1, compact: false, books })}</svg>` +
       (give ? cover(give, 'exm-fly exm-mine') : '') + (got ? cover(got, 'exm-fly exm-new') : '');
   }
@@ -73,7 +101,7 @@
   const how = `<ul class="exm-how"><li><b>받기</b>${TAKE}</li><li><b>두기</b>${GIVE} ${LIMIT}</li></ul><p>하나만 해도 괜찮아요.</p>`;
   const door = (a, name, text) => `<button type="button" class="exm-door" data-a="${a}"><b>${name}</b><span>${text}</span></button>`;
   const lookup = (b, text) => `<a href="https://search.naver.com/search.naver?query=${encodeURIComponent(`${b.title} ${b.author || ''} 책`.replace(/\s+/g, ' '))}" target="_blank" rel="noopener noreferrer">${text}</a>`;
-  const row = (b, small, btn = '', cls = '') => `<li class="${cls}">${cover(b)}<div><b>${esc(b.title)}</b><small>${small}${traits(b) ? `<br>${traits(b)}` : ''}</small></div>${btn}</li>`;
+  const row = (b, small, btn = '', cls = '') => `<li class="${cls}">${thumb(b)}<div><b>${esc(b.title)}</b><small>${small}${traits(b) ? `<br>${traits(b)}` : ''}</small></div>${btn}</li>`;
 
   const note = b => (b.line ? `${esc(b.line)}<br>` : '');
 
@@ -226,9 +254,29 @@
     }
   }
   const keep = () => { if (!S.only) kept = Object.fromEntries(FIELDS.map(k => [k, S[k]])); };
-  function preview() {
-    const p = $('.exm-prev'); if (p) p.innerHTML = S.title.trim() ? cover(mine()) : '<div class="exm-cover is-empty"></div>';
+  // 쓰는 동안 포장이 글자마다 바뀌면 화면이 깜빡인다. 글자만 고치다가 손을 멈추면 한 번 부드럽게 갈아 싼다
+  let settle = 0, stroke = 0;
+  async function preview(typing) {
+    const p = $('.exm-prev'), b = mine(), no = ++stroke; if (!p) return;
+    clearTimeout(settle);
+    if (!b.title) { p.innerHTML = '<div class="exm-cover is-empty"></div>'; return; }
+    await soon(pen(b.title + b.author), 400); // 새로 쓴 글자의 글꼴이 온 뒤에 적는다
+    if (no !== stroke || !p.isConnected) return;
+    let c = p.querySelector('[data-wrap]');
+    if (!c) { p.innerHTML = cover(typing ? { ...b, wrap: 0 } : b); c = p.firstElementChild; }
+    const tag = c.querySelector('.exm-tag');
+    tag.innerHTML = label(b); tag.style.cssText = `${fit(b.title, b.author)};${lean(c.dataset.wrap)}`;
+    settle = setTimeout(async () => {
+      const i = wrap(b); warm('f', i); await warm('g', i);
+      if (no !== stroke || !c.isConnected || +c.dataset.wrap === i) return;
+      const img = new Image(); img.src = box.gift('g', i); img.alt = ''; img.decoding = 'sync';
+      c.dataset.wrap = i; tag.before(img); tag.style.transform = `rotate(${LEAN[i]}deg)`;
+      img.animate([{ opacity: 0 }, { opacity: 1 }], 260).finished.catch(() => {}).then(() => { while (img.previousElementSibling) img.previousElementSibling.remove(); });
+    }, typing ? 500 : 0);
   }
+  // 글꼴이나 그림이 늦게 오거나 오지 않은 경우
+  if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { for (const t of modal.querySelectorAll('.exm-tag')) { const [b, s] = t.children, turn = t.style.transform; t.style.cssText = `${fit(b.textContent, s ? s.textContent : '')};transform:${turn}`; } });
+  modal.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.parentNode.classList.add('is-bare'); }, true);
 
   /* ── 넣기 ──────────────────────────────────────────────────── */
   async function send() {
@@ -242,9 +290,11 @@
       if (me !== S) return;
       S.got = r.got && { ...r.got }; S.held = Boolean(r.held); S.more = r.more; S.room = r.room; S.me = null;
       if (!S.only) kept = null;
-      // 넣은 책과 나온 책의 색이 우연히 같으면 바뀐 줄 모른다. 나온 책을 옆 색으로 칠한다
-      if (S.got && !S.only && color(S.got) === color(mine())) S.got.color = COLORS[(COLORS.indexOf(color(S.got)) + 1) % COLORS.length];
+      // 넣은 책과 나온 책의 포장이 우연히 같으면 바뀐 줄 모른다. 나온 책을 옆 포장으로 싼다
+      if (S.got && !S.only && wrap(S.got) === wrap(mine())) S.got.wrap = (wrap(S.got) + 1) % LEAN.length;
       store.name(S.name.trim());
+      await soon(Promise.all([!S.only && ready(mine()), S.got && ready(S.got)]), 1500);
+      if (me !== S) return;
       play();
     } catch (e) {
       if (me !== S) return;
@@ -330,6 +380,7 @@
     lastFocus = document.activeElement;
     S = Object.assign(blank(), draft); run++; busy = false;
     modal.hidden = false;
+    pen('');
     document.body.classList.add('gb-open');
     show(typeof view === 'string' ? view : 'guide', message);
     requestAnimationFrame(() => modal.classList.add('is-open'));
@@ -402,7 +453,7 @@
     if (e.target.id === 'exmFind') { clearTimeout(findLater); const w = e.target.value; findLater = setTimeout(() => find(w), 250); return; }
     const d = e.target.dataset.d; if (!d) return;
     S[d] = e.target.value; keep();
-    if (d === 'title' || d === 'author') preview();
+    if (d === 'title' || d === 'author') preview(true);
     fail('');
   });
   modal.addEventListener('keydown', e => {

@@ -2,6 +2,7 @@
    대문의 방 그림과 나눔함 창이 같은 그림을 쓴다. 몸통 색은 벽과 함께 바뀌는 --mb* 변수에서 온다. */
 (() => {
   let n = 0;
+  const SRC = document.currentScript.src; // 그림 파일은 이 스크립트 옆에 있다
   const T = 118; // 도안에서 우편함 뚜껑의 높이
   const CAT = { ko: '치즈', l: '#dcb283', m: '#c08c59', d: '#875831', mark: '#8a5527', pale: '#f1dfc3', in: '#a9705a', ink: '#3b261a', nose: '#a5604f' };
   const HEAD = 'M-9 -23.800C-14.500 -26.400 -21.500 -30.800 -27.300 -34.800C-28.900 -35.900 -30.800 -35.200 -31.200 -33.200C-32.700 -27 -33.200 -20.500 -32.600 -14C-35.200 -9 -36.700 -3.500 -36.900 2C-37 4.800 -37.400 6.800 -38.200 8.600C-37.300 9 -36.400 9.100 -35.500 9C-35.300 10.800 -35.300 12.200 -35.600 13.600C-34.200 13.800 -32.900 13.600 -31.600 13.200C-26 21.500 -14.500 25 0 25S26 21.500 31.600 13.200C32.900 13.600 34.200 13.800 35.600 13.600C35.300 12.200 35.300 10.800 35.500 9C36.400 9.100 37.300 9 38.200 8.600C37.400 6.800 37 4.800 36.900 2C36.700 -3.500 35.200 -9 32.600 -14C33.200 -20.500 32.700 -27 31.200 -33.200C30.800 -35.200 28.900 -35.900 27.300 -34.800C21.500 -30.800 14.500 -26.400 9 -23.800C3.500 -25.400 -3.500 -25.400 -9 -23.800Z';
@@ -54,12 +55,9 @@
         ${paw(c, id, 62, 3, 7)}${cat(c, id, 86, -23, 1.100, -5)}`;
   };
   // 최종 우편함: 나무 선반 위의 닫힌 우편함. u 는 도안 1칸의 화면 px, 색은 벽과 함께 바뀌는 --mb* 변수
-  const tint = (hex, k) => '#' + [1, 3, 5].map(i => { const v = parseInt(hex.slice(i, i + 2), 16); return Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k)).toString(16).padStart(2, '0'); }).join('');
-  const bookMark = (color, cls) => { const gid = `mbCover-${cls}`, y = v => T + v; return `<g class="mb-clip" clip-path="url(#mbFront)"><g class="mb-book ${cls}" opacity="0"><linearGradient id="${gid}" x2="0" y2="1"><stop stop-color="${tint(color, -.5)}"/><stop offset=".55" stop-color="${color}"/><stop offset="1" stop-color="${tint(color, .12)}"/></linearGradient><g transform="rotate(-2 117 ${T + 66})"><path d="M66 ${y(66)}H170V${y(88)}H66Z" transform="translate(3 4)" fill="#050a0c" opacity=".55" filter="url(#rlSoft)"/>
-        <path d="M74 ${y(44)}H160L170 ${y(63)}H64Z" fill="url(#${gid})"/><path d="M98 ${y(50)}H136L139.500 ${y(58)}H94.500Z" fill="#f4dcae" opacity=".85"/>
-        <rect x="66" y="${y(64)}" width="102" height="18" fill="url(#mbPages)"/><path d="M66 ${y(68.5)}H168M66 ${y(72.5)}H168M66 ${y(76.5)}H168" stroke="#a88f68" stroke-width=".9" opacity=".5"/>
-        <rect x="63" y="${y(62)}" width="108" height="4.200" rx="1.600" fill="${tint(color, .22)}"/><rect x="63" y="${y(81)}" width="108" height="4.600" rx="1.600" fill="${tint(color, -.34)}"/>
-        <path d="M144 ${y(74)}H153V${y(94)}L148.500 ${y(90)}L144 ${y(94)}Z" fill="#e3a94c"/><path d="M144 ${y(74)}H153V${y(79)}H144Z" fill="#1a0d05" opacity=".18"/></g></g></g>`; };
+  // 선물 포장 그림: g 앞모습, s 목록에 쓰는 작은 것, f 눕힌 것. 0~9번. 만드는 법은 비공개 저장소의 dev/gifts
+  const gift = (kind, i) => new URL(`gifts/${kind}${i}.webp${new URL(SRC).search}`, SRC).href;
+  const bookMark = (i, cls) => `<g class="mb-clip" clip-path="url(#mbFront)"><g class="mb-book ${cls}" opacity="0"><g transform="rotate(-2 117 ${T + 66})"><ellipse cx="119" cy="${T + 86}" rx="55" ry="5" fill="#050a0c" opacity=".55" filter="url(#rlSoft)"/><image href="${gift('f', i)}" x="59" y="${T + 29.700}" width="116" height="58"/></g></g></g>`;
   const final = ({ u, compact, label = '책 나눔함', books = [] }) => {
     const c = CAT, id = `rl${++n}`, px = v => (v / u).toFixed(2), y = v => T + v;
     const stop = (o, v, d) => `<stop offset="${o}" style="stop-color:var(--mb${v},${d})"/>`;
@@ -67,7 +65,6 @@
     return `<defs>${topDefs(c, id)}
         <linearGradient id="mbBody" x2="1" y2=".18">${stop(0, 1, '#35604f')}${stop(.45, 2, '#26493e')}${stop(1, 3, '#142c28')}</linearGradient><linearGradient id="mbLip" x2="1" y2="0">${stop(0, 4, '#44735f')}${stop(.5, 5, '#2f584a')}${stop(1, 6, '#1a3630')}</linearGradient><linearGradient id="mbTop" x2="1" y2="0">${stop(0, 7, '#5b8d77')}${stop(.55, 8, '#3f6d5b')}${stop(1, 9, '#264a40')}</linearGradient>
         <linearGradient id="mbBrass" x2="1" y2=".3"><stop stop-color="#ecca8c"/><stop offset=".46" stop-color="#c4985a"/><stop offset="1" stop-color="#8a653a"/></linearGradient>
-        <linearGradient id="mbPages" x2="0" y2="1"><stop stop-color="#d9c7a3"/><stop offset=".3" stop-color="#fbf2de"/><stop offset="1" stop-color="#e6d6b5"/></linearGradient>
         <clipPath id="mbFront"><rect x="-200" y="${y(39.5)}" width="640" height="500"/></clipPath><clipPath id="mbHole"><rect x="55.500" y="${y(39.5)}" width="123" height="18" rx="2"/></clipPath><linearGradient id="mbPlank" x2="0" y2="1"><stop stop-color="#96704f"/><stop offset=".5" stop-color="#75553d"/><stop offset="1" stop-color="#4d3526"/></linearGradient><linearGradient id="mbPlankTop" x2="1" y2="0"><stop stop-color="#b48c67"/><stop offset="1" stop-color="#7d5c43"/></linearGradient></defs>
       <path d="M24 ${y(141)}H224V${y(156)}H24Z" transform="translate(4 8)" fill="#050a0c" opacity=".42" filter="url(#softBlur)"/><path d="M36 ${y(6)}H206V${y(134)}H36Z" transform="translate(7 5)" fill="#050a0c" opacity=".26" filter="url(#softBlur)"/>
       <path d="M27 ${y(130)}H213L222 ${y(140)}H18Z" fill="url(#mbPlankTop)"/><path d="M34 ${y(133)}H210L214 ${y(139)}H34Z" fill="#1a0d05" opacity=".45" filter="url(#rlSoft)"/>
@@ -76,8 +73,8 @@
       <path d="M31 ${y(1)}L41 ${y(-9)}H199L209 ${y(1)}Z" fill="url(#mbTop)"/><rect x="29" y="${y(0)}" width="182" height="17" rx="4" fill="url(#mbLip)"/><path d="M33 ${y(1.2)}H207" stroke="#d6eadd" stroke-opacity=".34" stroke-width="1.200" stroke-linecap="round"/>
       <rect x="50" y="${y(34)}" width="134" height="29" rx="5" fill="url(#mbBrass)"/><rect x="55.500" y="${y(39.5)}" width="123" height="18" rx="2" fill="#0a1411"/><path d="M55.500 ${y(39.5)}H178.500V${y(45)}H55.500Z" fill="#000" opacity=".5"/><path d="M58 ${y(58.6)}H176" stroke="#fbe6b8" stroke-opacity=".55" stroke-width="1.100" stroke-linecap="round"/>
       <g class="shelf-plate" pointer-events="none"><rect class="plate-bg" x="${120 - pw / u / 2}" y="${py.toFixed(2)}" width="${px(pw)}" height="${px(ph)}" rx="${px(ph / 2)}" fill="#0e1f1b" fill-opacity=".6" stroke="#f0d49b" stroke-opacity=".5" stroke-width="${px(1)}"/><text x="120" y="${(py + ph * .715 / u).toFixed(2)}" text-anchor="middle" font-family="Hahmlet,serif" font-weight="600" font-size="${px(fs)}" fill="#fbf0da">${label}</text></g>
-      ${books.map(b => bookMark(b.color, b.cls)).join('')}
+      ${books.map(b => bookMark(b.wrap, b.cls)).join('')}
       <g class="mb-cat" transform="translate(0 ${T})">${topCat(c, id)}<g class="mb-zzz" fill="none" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">${ZZZ}</g></g>`;
   };
-  window.exchangeMailbox = { draw: final, T };
+  window.exchangeMailbox = { draw: final, T, gift };
 })();
