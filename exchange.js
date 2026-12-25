@@ -27,8 +27,8 @@
   // 이름표 글자: 제목과 지은이를 합친 높이가 이름표 안에 들어가는 가장 큰 크기. 단위는 모두 표지 너비에 대한 비율
   const PEN = '"Nanum Pen Script"', ROOM = { w: .665, h: .455 }, ruler = document.createElement('canvas').getContext('2d');
   function fit(title, author) {
-    ruler.font = `100px ${PEN},Hahmlet,serif`;
-    const wide = t => ruler.measureText(t).width / 100, space = wide(' '), words = title.split(/\s+/).map(wide);
+    ruler.font = `100px ${PEN},Hahmlet,serif`; // 작은 글자는 화면에서 조금 넓어지기도 해서 4% 넉넉히 잡는다
+    const wide = t => ruler.measureText(t).width / 96, space = wide(' '), words = title.split(/\s+/).map(wide);
     const size = most => {
       const a = author ? Math.max(.062, Math.min(most, ROOM.w / wide(author))) : 0, left = ROOM.h - (author ? a * 1.120 + .02 : 0);
       for (let f = .25; f > .074; f -= .003) {
@@ -98,7 +98,8 @@
   const PRIVACY = '<details class="exm-privacy"><summary>개인정보 안내</summary>구글에서 이메일 주소, 이름, 프로필 사진을 받아요. 같은 사람인지 확인하는 데만 쓰고 다른 사람에게는 보이지 않아요. 다른 사람에게는 책과 쪽지, 별명만 보여요. 둔 책은 ‘내 책 보기’에서 언제든 삭제할 수 있어요. 그러면 쪽지와 별명은 사라지고, 이미 받아 간 사람에게는 책 제목과 지은이만 남아요. 로그인 기록까지 지우고 싶으면 인스타그램 @parallax.note 로 알려 주세요. 기록은 Supabase 서버에 보관해요.</details>';
   const HELLO = '<h3 tabindex="-1">두고 가도, 받아 가도 좋아요</h3>';
   const TAKE = '누군가 두고 간 책 중에서 나에게 맞는 한 권을 골라 드려요.', GIVE = '좋아하는 책을 두고 가요.', LIMIT = '하루에 세 권까지 둘 수 있어요.';
-  const how = `<ul class="exm-how"><li><b>받기</b>${TAKE}</li><li><b>두기</b>${GIVE} ${LIMIT}</li></ul><p>하나만 해도 괜찮아요.</p>`;
+  const RULE = '하루에 세 권까지 받고, 세 권까지 둘 수 있어요. 책을 두면 둔 만큼 더 받을 수 있어요.';
+  const how = `<ul class="exm-how"><li><b>받기</b>${TAKE}</li><li><b>두기</b>${GIVE}</li></ul><p>${RULE} 하나만 해도 괜찮아요.</p>`;
   const door = (a, name, text) => `<button type="button" class="exm-door" data-a="${a}"><b>${name}</b><span>${text}</span></button>`;
   const lookup = (b, text) => `<a href="https://search.naver.com/search.naver?query=${encodeURIComponent(`${b.title} ${b.author || ''} 책`.replace(/\s+/g, ' '))}" target="_blank" rel="noopener noreferrer">${text}</a>`;
   const row = (b, small, btn = '', cls = '') => `<li class="${cls}">${thumb(b)}<div><b>${esc(b.title)}</b><small>${small}${traits(b) ? `<br>${traits(b)}` : ''}</small></div>${btn}</li>`;
@@ -117,7 +118,7 @@
         <button type="button" class="exm-google" data-a="google">${GOOGLE}Google로 계속하기</button>
         <p>내가 둔 책이 나에게 돌아오지 않도록 로그인하고 시작해요.</p>${PRIVACY}
         ${store.isOwner() ? '<div class="exm-links"><button type="button" data-a="go" data-v="owner">들어온 책 관리</button></div>' : ''}`;
-      return `${HELLO}<div class="exm-doors">${door('take', '책 받기', TAKE)}${door('give', '책 두기', `${GIVE} ${LIMIT}`)}</div>${err}
+      return `${HELLO}<div class="exm-doors">${door('take', '책 받기', TAKE)}${door('give', '책 두기', GIVE)}</div><p>${RULE}</p>${err}
         <div class="exm-links"><button type="button" data-a="go" data-v="mine">내 책 보기</button>${store.isOwner() ? '<button type="button" data-a="go" data-v="owner">들어온 책 관리</button>' : ''}</div>`;
     },
     book: () => `${step('1 / 3', 'guide')}<h3 tabindex="-1">어떤 책을 두고 갈까요?</h3>
@@ -358,7 +359,7 @@
       await go(wait(100));
       if (got) { // 3. 새 책이 나온다
         const face2 = q('.exm-new'), flat = q('.mb-book.out');
-        say('새 책이 나와요');
+        say(got.again ? '책이 나와요' : '새 책이 나와요');
         clip(flat, 'mbHole');
         await go(move(flat, [at(0, DEEP), at(1, MOUTH)], 200, 'ease-out'));
         clip(flat, 'mbFront');
