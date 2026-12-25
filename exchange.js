@@ -417,6 +417,7 @@
   window.openExchange = open;
   (async () => {
     const back = await store.resume(); // 구글에서 돌아온 경우
+    if (back && back.what !== 'exchange') return; // 설정이나 방명록에서 로그인하고 돌아온 것이다
     if (back) {
       if (back.error) return open(back.draft ? 'login' : 'guide', back.draft, back.error);
       open(back.draft ? 'me' : 'guide', back.draft);
