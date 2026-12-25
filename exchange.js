@@ -57,7 +57,7 @@
   /* 무대: 우편함 그림 위에 '내 책'과 '나온 책'을 하나씩 숨겨 둔다 */
   function drawStage(give, got) {
     const books = [give && { cls: 'in', color: color(give) }, got && { cls: 'out', color: color(got) }].filter(Boolean);
-    stage.innerHTML = `<svg class="exm-box" viewBox="${give || got ? '-30 34 300 316' : '-20 40 280 244'}" preserveAspectRatio="xMidYMid meet">${box.draw({ u: 1, compact: false, books })}</svg>` +
+    stage.innerHTML = `<svg class="exm-box" viewBox="${give || got ? '-30 34 300 316' : '-20 24 280 260'}" preserveAspectRatio="xMidYMid meet">${box.draw({ u: 1, compact: false, books })}</svg>` +
       (give ? cover(give, 'exm-fly exm-mine') : '') + (got ? cover(got, 'exm-fly exm-new') : '');
   }
 

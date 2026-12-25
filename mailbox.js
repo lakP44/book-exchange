@@ -36,6 +36,9 @@
         <linearGradient id="rlUnder" x2="0" y2="1"><stop offset=".3" stop-color="#1d120c" stop-opacity=".5"/><stop offset=".66" stop-color="#1d120c" stop-opacity="0"/></linearGradient>
 `;
   };
+  // 잠든 표시: 머리 옆에서 떠오르는 z 세 개. 움직임을 끈 기기에서는 떠 있는 채로 보인다
+  const ZZZ = [[38, -41, .85], [24, -60, 1.15], [6, -83, 1.5]].map(([x, y, s], i) =>
+    `<g transform="translate(${x} ${y}) rotate(-8) scale(${s})"><path class="mb-z" style="--i:${i}" d="M0 0H8.500L0 10H8.500" stroke-width="${(2.6 / Math.sqrt(s)).toFixed(2)}"/></g>`).join('');
   const topCat = (c, id) => {
     const body = 'M62 1C58 -20 74 -40 104 -45C138 -50.500 172 -45 187 -27C196 -16 197 -6 194 1Z';
     const tail = 'M172 -7C196 -10 205 2 203.500 17C201.500 33 194 42 198 58';
@@ -74,7 +77,7 @@
       <rect x="50" y="${y(34)}" width="134" height="29" rx="5" fill="url(#mbBrass)"/><rect x="55.500" y="${y(39.5)}" width="123" height="18" rx="2" fill="#0a1411"/><path d="M55.500 ${y(39.5)}H178.500V${y(45)}H55.500Z" fill="#000" opacity=".5"/><path d="M58 ${y(58.6)}H176" stroke="#fbe6b8" stroke-opacity=".55" stroke-width="1.100" stroke-linecap="round"/>
       <g class="shelf-plate" pointer-events="none"><rect class="plate-bg" x="${120 - pw / u / 2}" y="${py.toFixed(2)}" width="${px(pw)}" height="${px(ph)}" rx="${px(ph / 2)}" fill="#0e1f1b" fill-opacity=".6" stroke="#f0d49b" stroke-opacity=".5" stroke-width="${px(1)}"/><text x="120" y="${(py + ph * .715 / u).toFixed(2)}" text-anchor="middle" font-family="Hahmlet,serif" font-weight="600" font-size="${px(fs)}" fill="#fbf0da">${label}</text></g>
       ${books.map(b => bookMark(b.color, b.cls)).join('')}
-      <g class="mb-cat" transform="translate(0 ${T})">${topCat(c, id)}</g>`;
+      <g class="mb-cat" transform="translate(0 ${T})">${topCat(c, id)}<g class="mb-zzz" fill="none" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">${ZZZ}</g></g>`;
   };
   window.exchangeMailbox = { draw: final, T };
 })();

@@ -88,12 +88,15 @@
 .exm .exm-why b{color:var(--ink)}
 .exm-acts{display:grid;gap:8px}
 
+/* 잠든 고양이의 z z z. 움직임을 꺼 두면 반투명하게 떠 있기만 한다 */
+.mb-z{stroke:var(--ink,#fff4df);opacity:.55;animation:mbZ 4.8s ease-in-out calc(var(--i)*.75s - 4.8s) infinite}
+@keyframes mbZ{0%{opacity:0;transform:translate(3px,6px)}28%,55%{opacity:.62}88%,100%{opacity:0;transform:translate(-3px,-6px)}}
 /* 방 안의 고양이: 손을 올리면 꼬리를 한 번 흔든다 */
 @keyframes mbTail{0%,100%{transform:rotate(0)}22%{transform:rotate(-7deg)}48%{transform:rotate(4deg)}72%{transform:rotate(-3deg)}}
 @media (hover:hover){.book-exchange:hover .mb-tail{animation:mbTail 1.2s ease-in-out 1}}
 .book-exchange:focus-visible .mb-tail{animation:mbTail 1.2s ease-in-out 1}
 @media (max-width:600px){.exm-sheet{max-height:92dvh}.exm-body{padding:16px 18px 20px}}
-@media (prefers-reduced-motion:reduce){.exm:not(.is-full) .exm-stage,.exm:not(.is-full) .exm-box{transition:none}.book-exchange .mb-tail{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.exm:not(.is-full) .exm-stage,.exm:not(.is-full) .exm-box{transition:none}.book-exchange .mb-tail{animation:none!important}.exm:not(.is-full) .mb-z{animation:none}}
 
 /* 로그인, 바깥 브라우저 안내, 내 책 */
 .exm a.exm-main{display:grid;place-items:center;text-decoration:none}
