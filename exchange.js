@@ -47,7 +47,7 @@
     <div class="exm-scroll"><div class="exm-stage" aria-hidden="true"></div><div class="exm-body" aria-live="polite"></div></div></div>`;
   document.body.appendChild(modal);
   const $ = s => modal.querySelector(s);
-  const stage = $('.exm-stage'), body = $('.exm-body'), scroll = $('.exm-scroll');
+  const sheet = $('.exm-sheet'), stage = $('.exm-stage'), body = $('.exm-body'), scroll = $('.exm-scroll');
 
   let S, run = 0, busy = false, lastFocus = null, kept = null; // kept: 쓰다 만 책. 창을 닫았다 열어도 이어서 쓴다
   const FIELDS = ['title', 'author', 'line', 'name', 'moods', 'wants', 'hard', 'long', 'mood', 'want', 'hardOk', 'longOk', 'only', 'skip'];
@@ -57,7 +57,7 @@
   /* 무대: 우편함 그림 위에 '내 책'과 '나온 책'을 하나씩 숨겨 둔다 */
   function drawStage(give, got) {
     const books = [give && { cls: 'in', color: color(give) }, got && { cls: 'out', color: color(got) }].filter(Boolean);
-    stage.innerHTML = `<svg class="exm-box" viewBox="${give || got ? '-30 34 300 316' : '-20 24 280 260'}" preserveAspectRatio="xMidYMid meet">${box.draw({ u: 1, compact: false, books })}</svg>` +
+    stage.innerHTML = `<svg class="exm-box" viewBox="${give || got ? '-30 22 300 328' : '-20 24 280 260'}" preserveAspectRatio="xMidYMid meet">${box.draw({ u: 1, compact: false, books })}</svg>` +
       (give ? cover(give, 'exm-fly exm-mine') : '') + (got ? cover(got, 'exm-fly exm-new') : '');
   }
 
@@ -156,7 +156,19 @@
   };
   const fail = (m, sel) => { const p = $('.exm-err'); if (p) { p.textContent = m; if (m) p.scrollIntoView({ block: 'nearest' }); } const el = sel && $(sel); if (el) el.focus(); };
 
+  // 화면 넘기기: 새 화면은 처음부터 제 크기로 놓고 살짝 나타나게만 한다. 그동안 창 높이만 부드럽게 따라간다
+  let turning = [];
+  function turn(from, fade) {
+    const to = sheet.offsetHeight, h = `${scroll.offsetHeight}px`, o = { duration: 240, easing: 'cubic-bezier(.2,.78,.24,1)' };
+    if (to !== from) turning.push(sheet.animate([{ height: `${from}px` }, { height: `${to}px` }], o));
+    turning.push(scroll.animate([{ height: h, flexShrink: 0, opacity: fade ? 0 : 1 }, { height: h, flexShrink: 0, opacity: 1 }], o));
+  }
+
   function show(v, message) {
+    const was = modal.dataset.view, from = sheet.offsetHeight;
+    // 막 여는 중이거나 움직임을 끈 기기에서는 바로 바꾼다. 책이 나온 화면은 책이 끊기지 않게 그대로 잇는다
+    const smooth = modal.classList.contains('is-open') && (FORCE || !calm.matches) && v !== 'result';
+    turning.forEach(a => a.cancel()); turning = [];
     modal.dataset.view = v;
     body.innerHTML = VIEW[v]();
     scroll.scrollTop = 0;
@@ -173,6 +185,7 @@
     if (message) fail(message);
     const h = $('.exm-body h3');
     if (h) h.focus({ preventScroll: true });
+    if (smooth) turn(from, was !== v);
   }
   async function load(view, slot, get) {
     const me = S;

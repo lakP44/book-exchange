@@ -8,14 +8,15 @@
   height:0;
   overflow:hidden;
   perspective:900px;
-  background:linear-gradient(var(--wall1),var(--wall2));
-  transition:height .42s var(--ease)
+  background:linear-gradient(var(--wall1),var(--wall2))
 }
 .exm:is([data-view="guide"],[data-view="empty"]) .exm-stage{height:clamp(190px,31vh,250px)}
 .exm[data-view="play"] .exm-stage{height:clamp(320px,52vh,420px)}
-.exm[data-view="result"] .exm-stage{height:clamp(230px,36vh,300px)}
-.exm-box{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;transition:opacity .5s ease,transform .5s var(--ease)}
-.exm[data-view="result"] .exm-box{opacity:.2;transform:scale(1.08)}
+/* 높이를 천천히 바꾸면 고양이도 같이 쪼그라든다. 책이 나온 뒤에만 쓰고, 다른 화면은 exchange.js 의 turn() 이 넘긴다 */
+.exm[data-view="result"] .exm-stage{height:clamp(230px,36vh,300px);transition:height .42s var(--ease)}
+.exm-box{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;transition:opacity .5s ease}
+/* 책 뒤의 우편함은 넣고 받을 때의 크기와 자리 그대로 흐려지기만 한다 */
+.exm[data-view="result"] .exm-box{height:clamp(320px,52vh,420px);opacity:.2}
 .mb-tail{transform-origin:194px 0;transform-box:view-box}
 
 /* 표지 */
@@ -91,6 +92,9 @@
 /* 잠든 고양이의 z z z. 움직임을 꺼 두면 반투명하게 떠 있기만 한다 */
 .mb-z{stroke:var(--ink,#fff4df);opacity:.55;animation:mbZ 4.8s ease-in-out calc(var(--i)*.75s - 4.8s) infinite}
 @keyframes mbZ{0%{opacity:0;transform:translate(3px,6px)}28%,55%{opacity:.62}88%,100%{opacity:0;transform:translate(-3px,-6px)}}
+/* 방에서 골랐을 때의 테두리는 다른 물건처럼 크기가 고정된 것을 쓴다. 기본 테두리는 떠오르는 z 를 따라 커졌다 작아진다 */
+#desk .book-exchange{outline:none;-webkit-tap-highlight-color:transparent}
+#desk .book-exchange:focus-visible .ring{opacity:1}
 /* 방 안의 고양이: 손을 올리면 꼬리를 한 번 흔든다 */
 @keyframes mbTail{0%,100%{transform:rotate(0)}22%{transform:rotate(-7deg)}48%{transform:rotate(4deg)}72%{transform:rotate(-3deg)}}
 @media (hover:hover){.book-exchange:hover .mb-tail{animation:mbTail 1.2s ease-in-out 1}}
