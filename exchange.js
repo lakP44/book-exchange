@@ -69,8 +69,8 @@
   const err = '<p class="exm-err" role="alert"></p>';
   const PRIVACY = '<details class="exm-privacy"><summary>개인정보 안내</summary>구글에서 이메일 주소, 이름, 프로필 사진을 받아요. 같은 사람인지 확인하는 데만 쓰고 다른 사람에게는 보이지 않아요. 다른 사람에게는 책과 쪽지, 별명만 보여요. 둔 책은 ‘내 책 보기’에서 언제든 거둘 수 있어요. 그러면 쪽지와 별명은 사라지고, 이미 받아 간 사람에게는 책 제목과 지은이만 남아요. 로그인 기록까지 지우고 싶으면 인스타그램 @parallax.note 로 알려 주세요. 기록은 Supabase 서버에 보관해요.</details>';
   const HELLO = '<h3 tabindex="-1">두고 가도, 받아 가도 좋아요</h3>';
-  const TAKE = '누군가 두고 간 책 중에서 나에게 맞는 한 권을 골라 드려요.', GIVE = '좋아하는 책을 어울리는 사람에게 가도록 두고 가요.';
-  const how = `<ul class="exm-how"><li><b>받기</b>${TAKE}</li><li><b>두기</b>${GIVE}</li></ul><p>하나만 해도 괜찮아요.</p>`;
+  const TAKE = '누군가 두고 간 책 중에서 나에게 맞는 한 권을 골라 드려요.', GIVE = '좋아하는 책을 어울리는 사람에게 가도록 두고 가요.', LIMIT = '하루에 세 권까지 둘 수 있어요.';
+  const how = `<ul class="exm-how"><li><b>받기</b>${TAKE}</li><li><b>두기</b>${GIVE} ${LIMIT}</li></ul><p>하나만 해도 괜찮아요.</p>`;
   const door = (a, name, text) => `<button type="button" class="exm-door" data-a="${a}"><b>${name}</b><span>${text}</span></button>`;
   const lookup = (b, text) => `<a href="https://search.naver.com/search.naver?query=${encodeURIComponent(`${b.title} ${b.author || ''} 책`.replace(/\s+/g, ' '))}" target="_blank" rel="noopener noreferrer">${text}</a>`;
   const row = (b, small, btn = '', cls = '') => `<li class="${cls}">${cover(b)}<div><b>${esc(b.title)}</b><small>${small}${traits(b) ? `<br>${traits(b)}` : ''}</small></div>${btn}</li>`;
@@ -89,7 +89,7 @@
         <button type="button" class="exm-google" data-a="google">${GOOGLE}Google로 계속하기</button>
         <p>내가 둔 책이 나에게 돌아오지 않도록 로그인하고 시작해요.</p>${PRIVACY}
         ${store.isOwner() ? '<div class="exm-links"><button type="button" data-a="go" data-v="owner">들어온 책 관리</button></div>' : ''}`;
-      return `${HELLO}<div class="exm-doors">${door('take', '책 받기', TAKE)}${door('give', '책 두기', GIVE)}</div>${err}
+      return `${HELLO}<div class="exm-doors">${door('take', '책 받기', TAKE)}${door('give', '책 두기', `${GIVE} ${boss() ? '주인장은 하루 제한이 없어요.' : LIMIT}`)}</div>${err}
         <div class="exm-links"><button type="button" data-a="go" data-v="mine">내 책 보기</button>${store.isOwner() ? '<button type="button" data-a="go" data-v="owner">들어온 책 관리</button>' : ''}</div>`;
     },
     book: () => `${step(`1 / ${steps()}`, 'guide')}<h3 tabindex="-1">어떤 책을 두고 갈까요?</h3>
@@ -122,16 +122,19 @@
         ${why.length ? `<p class="exm-why">내 답과 같은 점: <b>${why.join(', ')}</b></p>` : ''}
         <div class="exm-links exm-look">${lookup(b, '네이버에서 이 책 찾아보기')}</div>
         <div class="exm-acts"><button type="button" class="exm-main" data-a="close">잘 받았어요</button>
-          ${S.more || (S.only && canGive()) ? `<div class="exm-pairs">${S.more ? '<button type="button" class="exm-sub" data-a="take">다른 책도 볼래요</button>' : ''}${S.only && canGive() ? '<button type="button" class="exm-sub" data-a="give">나도 한 권 두기</button>' : ''}</div>` : ''}</div>
+          ${S.more || canGive() ? `<div class="exm-pairs">${S.more ? '<button type="button" class="exm-sub" data-a="take">다른 책도 볼래요</button>' : ''}${canGive() ? `<button type="button" class="exm-sub" data-a="give">${S.only ? '나도 한 권 두기' : '한 권 더 두기'}</button>` : ''}</div>` : ''}</div>
         ${err}<div class="exm-links"><button type="button" data-a="report" data-v="${b.id}">책이나 쪽지가 불편해요</button>${store.demo ? '<button type="button" data-a="replay">움직임 다시 보기 (시험용)</button>' : ''}</div>`;
     },
     empty() {
       const page = (title, text, acts) => `<h3 tabindex="-1">${title}</h3><p>${text}</p>${err}<div class="exm-acts">${acts}</div>`;
       const bye = (text, cls = 'exm-main') => `<button type="button" class="${cls}" data-a="close">${text}</button>`;
+      // 한 권을 둔 뒤: 오늘 더 둘 수 있으면 이어서 두는 버튼과 하루 세 권 안내를 함께 보여 준다
+      const again = canGive() ? '<button type="button" class="exm-sub" data-a="give">한 권 더 두기</button>' : '';
+      const left = again ? `</p><p>${LIMIT}` : '</p><p>오늘은 세 권을 모두 두었어요. 내일 또 둘 수 있어요.';
       if (S.skip && boss()) return page('책을 잘 두었어요', '이 책이 어울리는 사람이 오면 건네줄게요. 주인장은 하루 제한 없이 이어서 넣을 수 있어요.', `<button type="button" class="exm-main" data-a="give">한 권 더 두기</button>${bye('그만할래요', 'exm-sub')}`);
-      if (S.skip) return page('책을 잘 두었어요', `이 책이 어울리는 사람이 오면 ${S.line.trim() ? '쪽지와 함께 ' : ''}건네줄게요. 나도 한 권 받고 싶어지면 언제든 다시 들러 주세요.`, bye('좋아요'));
+      if (S.skip) return page('책을 잘 두었어요', `이 책이 어울리는 사람이 오면 ${S.line.trim() ? '쪽지와 함께 ' : ''}건네줄게요. 나도 한 권 받고 싶어지면 언제든 다시 들러 주세요.${left}`, bye('좋아요') + again);
       if (S.held) return page('조금 어렵거나 긴 책만 남아 있어요', `${S.only ? '' : '내 책은 잘 두었어요. '}지금 받을 수 있는 책은 그런 책뿐이에요. 그래도 괜찮다면 바로 꺼내 드릴게요.`, `<button type="button" class="exm-main" data-a="anyway">그래도 받을래요</button>${bye('다음에 받을게요', 'exm-sub')}`);
-      if (!S.only) return page('책을 잘 두었어요', S.more ? '지금은 건네드릴 다른 책이 없어요. 새 책이 들어오면 언제든 받으러 와 주세요.' : '오늘 받을 책은 이미 다 받았어요. 내일 또 받으러 와 주세요.', bye('좋아요'));
+      if (!S.only) return page('책을 잘 두었어요', S.more ? `지금은 건네드릴 다른 책이 없어요. 새 책이 들어오면 언제든 받으러 와 주세요.${left}` : `오늘 받을 책은 이미 다 받았어요. 내일 또 받으러 와 주세요.${left}`, bye('좋아요') + again);
       return page('지금은 건네드릴 책이 없어요', '누군가 새 책을 두고 가면 받을 수 있어요. 며칠 뒤에 다시 들러 주세요.', `${canGive() ? '<button type="button" class="exm-main" data-a="give">내가 한 권 두고 가기</button>' : ''}${bye('다음에 또 올게요', canGive() ? 'exm-sub' : 'exm-main')}`);
     },
     mine() {
@@ -184,7 +187,7 @@
     try {
       const r = await store.ownerList(word.trim());
       if (no === asked && me === S && modal.dataset.view === 'owner') { S.all = r; fail(''); found(); } // 늦게 온 예전 답은 버린다
-    } catch (e) { if (no === asked && me === S && modal.dataset.view === 'owner') fail(e.message); }
+    } catch (e) { if (no === asked && me === S && modal.dataset.view === 'owner') { $('.exm-found').innerHTML = ''; fail(e.message.replace('쓴 내용은 그대로 있으니 ', '')); } }
   }
   function found() {
     const { total, books } = S.all, box = $('.exm-found'); if (!box) return;
