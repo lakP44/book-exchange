@@ -59,12 +59,16 @@
     catch (e) { throw /주인장/.test(e.message) ? new Error('주인장 로그인이 풀렸어요. 아지트 설정에서 다시 로그인해 주세요.') : fail(e); }
   }
   const book = s => ({ p_title: s.title, p_author: s.author, p_line: s.line, p_name: s.name, p_moods: s.moods, p_wants: s.wants, p_hard: s.hard, p_long: s.long });
+  const answer = s => ({ p_mood: s.mood, p_want: s.want, p_hard_ok: s.hardOk, p_long_ok: s.longOk });
   // 주인장이 책을 둘 때는 누구의 책인지도 알아야 해서 구글 로그인도 함께 보낸다
   async function ownerPut(s) {
     let session;
     try { session = (await (await open()).auth.getSession()).data.session; } catch (e) { throw fail(e, e.status); }
     if (!session) throw fail({ message: 'LOGIN_REQUIRED' });
-    return owner('exchange_owner_put', book(s), { Authorization: 'Bearer ' + session.access_token });
+    const r = await owner('exchange_owner_put', book(s), { Authorization: 'Bearer ' + session.access_token });
+    if (s.skip || !r.more) return r;
+    // 책은 이미 들어갔다. 받는 데 실패했다고 오류를 보이면 같은 책을 또 넣게 되므로, 못 받은 것으로만 알린다
+    try { return await call('exchange_draw', answer(s)); } catch (_) { return r; }
   }
 
   /* 구글은 앱 안 브라우저의 로그인을 막는다(disallowed_useragent). 그래서 먼저 알아보고 바깥 브라우저로 안내한다 */
@@ -114,7 +118,7 @@
     signOut: async () => { try { const c = await open(); await c.auth.signOut({ scope: 'local' }); } finally { put(SESSION, null); } },
     name: v => (v === undefined ? get(NAME) || '' : put(NAME, v || null)),
     swap: s => call('exchange_swap', { ...book(s), p_mood: s.skip ? null : s.mood, p_want: s.skip ? null : s.want, p_hard_ok: s.hardOk, p_long_ok: s.longOk }),
-    draw: s => call('exchange_draw', { p_mood: s.mood, p_want: s.want, p_hard_ok: s.hardOk, p_long_ok: s.longOk }),
+    draw: s => call('exchange_draw', answer(s)),
     me: () => call('exchange_me', {}),
     report: id => call('exchange_report', { p_id: id }),
     takeBack: id => call('exchange_take_back', { p_id: id }),

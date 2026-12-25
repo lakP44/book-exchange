@@ -61,8 +61,8 @@
       (give ? cover(give, 'exm-fly exm-mine') : '') + (got ? cover(got, 'exm-fly exm-new') : '');
   }
 
-  // 주인장은 하루 제한이 없고, 받는 단계 없이 이어서 넣는다
-  const boss = () => store.isOwner(), steps = () => (boss() ? 2 : 3), canGive = () => S.room > 0 || boss();
+  // 주인장도 순서와 문구는 똑같고, 책을 두는 횟수만 제한하지 않는다
+  const boss = () => store.isOwner(), canGive = () => S.room > 0 || boss();
   const step = (n, back) => `<div class="exm-step">${back ? `<button type="button" data-a="go" data-v="${back}">← 이전</button>` : '<span></span>'}<span>${n}</span></div>`;
   const chips = (f, o) => `<div class="exm-chips">${Object.entries(o).map(([k, t]) => `<button type="button" data-a="chip" data-f="${f}" data-v="${k}" aria-pressed="${[].concat(S[f]).includes(k)}">${t}</button>`).join('')}</div>`;
   const checks = o => `<div class="exm-checks">${o.map(([f, text]) => `<label><input type="checkbox" data-f="${f}"${S[f] ? ' checked' : ''}><span>${text}</span></label>`).join('')}</div>`;
@@ -92,17 +92,17 @@
       return `${HELLO}<div class="exm-doors">${door('take', '책 받기', TAKE)}${door('give', '책 두기', `${GIVE} ${LIMIT}`)}</div>${err}
         <div class="exm-links"><button type="button" data-a="go" data-v="mine">내 책 보기</button>${store.isOwner() ? '<button type="button" data-a="go" data-v="owner">들어온 책 관리</button>' : ''}</div>`;
     },
-    book: () => `${step(`1 / ${steps()}`, 'guide')}<h3 tabindex="-1">어떤 책을 두고 갈까요?</h3>
+    book: () => `${step('1 / 3', 'guide')}<h3 tabindex="-1">어떤 책을 두고 갈까요?</h3>
       <div class="exm-bookrow"><div class="exm-prev"></div><div class="exm-pair"><div><label for="exmBook">책 제목</label><input id="exmBook" data-d="title" maxlength="60" autocomplete="off" placeholder="예: 소년이 온다" value="${esc(S.title)}"></div>
         <div><label for="exmBy">지은이 <small>몰라도 괜찮아요</small></label><input id="exmBy" data-d="author" maxlength="40" autocomplete="off" placeholder="예: 한강" value="${esc(S.author)}"></div></div></div>
       <div><label for="exmLine">함께 두는 쪽지 <small>안 적어도 괜찮아요</small></label><input id="exmLine" data-d="line" maxlength="60" autocomplete="off" placeholder="비 오는 일요일에 읽어 보세요" value="${esc(S.line)}"></div>
       <div><label for="exmName">별명 <small>비우면 ‘지나가던 독자’</small></label><input id="exmName" data-d="name" maxlength="12" autocomplete="off" placeholder="지나가던 독자" value="${esc(S.name)}"></div>
       ${err}<button type="button" class="exm-main" data-a="next" data-v="people">다음</button>`,
-    people: () => `${step(`2 / ${steps()}`, 'book')}<h3 tabindex="-1">누구에게 건네고 싶나요?</h3>
+    people: () => `${step('2 / 3', 'book')}<h3 tabindex="-1">누구에게 건네고 싶나요?</h3>
       <fieldset><legend>이런 사람에게 <small>세 개까지</small></legend>${chips('moods', Object.fromEntries(Object.entries(MOOD).map(([k, v]) => [k, k === 'any' ? v[1] : v[1] + ' 사람'])))}</fieldset>
       <fieldset><legend>이 책이 주는 것 <small>두 개까지</small></legend>${chips('wants', WANT)}</fieldset>
       <fieldset><legend>미리 알려 줄 점 <small>해당하면 체크</small></legend>${checks([['hard', '조금 어려워요'], ['long', '길어요']])}</fieldset>
-      ${err}<button type="button" class="exm-main" data-a="next" data-v="me">${boss() ? '나눔함에 넣기' : '다음'}</button>`,
+      ${err}<button type="button" class="exm-main" data-a="next" data-v="me">다음</button>`,
     me: () => `${step(S.only ? '' : '3 / 3', S.only ? 'guide' : 'people')}<h3 tabindex="-1">${S.only ? '어떤 책이 좋을까요?' : '나도 한 권 받아 갈까요?'}</h3>
       <fieldset><legend>요즘 나는</legend>${chips('mood', Object.fromEntries(Object.entries(MOOD).map(([k, v]) => [k, v[0]])))}</fieldset>
       <fieldset><legend>이런 책이 좋아요</legend>${chips('want', { ...WANT, any: '아무거나' })}</fieldset>
@@ -131,7 +131,6 @@
       // 한 권을 둔 뒤: 오늘 더 둘 수 있으면 이어서 두는 버튼과 하루 세 권 안내를 함께 보여 준다
       const again = canGive() ? '<button type="button" class="exm-sub" data-a="give">한 권 더 두기</button>' : '';
       const left = again ? `</p><p>${LIMIT}` : '</p><p>오늘은 세 권을 모두 두었어요. 내일 또 둘 수 있어요.';
-      if (S.skip && boss()) return page('책을 잘 두었어요', '이 책이 어울리는 사람이 오면 건네줄게요.', `<button type="button" class="exm-main" data-a="give">한 권 더 두기</button>${bye('그만할래요', 'exm-sub')}`);
       if (S.skip) return page('책을 잘 두었어요', `이 책이 어울리는 사람이 오면 ${S.line.trim() ? '쪽지와 함께 ' : ''}건네줄게요. 나도 한 권 받고 싶어지면 언제든 다시 들러 주세요.${left}`, bye('좋아요') + again);
       if (S.held) return page('조금 어렵거나 긴 책만 남아 있어요', `${S.only ? '' : '내 책은 잘 두었어요. '}지금 받을 수 있는 책은 그런 책뿐이에요. 그래도 괜찮다면 바로 꺼내 드릴게요.`, `<button type="button" class="exm-main" data-a="anyway">그래도 받을래요</button>${bye('다음에 받을게요', 'exm-sub')}`);
       if (!S.only) return page('책을 잘 두었어요', S.more ? `지금은 건네드릴 다른 책이 없어요. 새 책이 들어오면 언제든 받으러 와 주세요.${left}` : `오늘 받을 책은 이미 다 받았어요. 내일 또 받으러 와 주세요.${left}`, bye('좋아요') + again);
@@ -226,7 +225,7 @@
     busy = true;
     if (btn) { btn.disabled = true; btn.textContent = S.only ? '꺼내는 중…' : '넣는 중…'; }
     try {
-      const r = await (S.only ? store.draw(S) : S.skip && boss() ? store.ownerPut(S) : store.swap(S));
+      const r = await (S.only ? store.draw(S) : boss() ? store.ownerPut(S) : store.swap(S));
       if (me !== S) return;
       S.got = r.got && { ...r.got }; S.held = Boolean(r.held); S.more = r.more; S.room = r.room; S.me = null;
       if (!S.only) kept = null;
@@ -350,7 +349,7 @@
       give: () => { S = Object.assign(blank(), kept, { me: S.me, only: false, skip: false }); show('book'); },
       leave: () => { S.skip = true; send(); },
       anyway: () => { S.only = S.hardOk = S.longOk = true; send(); },
-      next: () => { const bad = need[v](); if (bad) return fail(...bad); if (v === 'send') { S.skip = false; send(); } else if (v === 'me' && boss()) { S.skip = true; send(); } else show(v); },
+      next: () => { const bad = need[v](); if (bad) return fail(...bad); if (v === 'send') { S.skip = false; send(); } else show(v); },
       chip: () => {
         const f = b.dataset.f;
         S[f] = !Array.isArray(S[f]) ? v : S[f].includes(v) ? S[f].filter(k => k !== v) : v === 'any' ? ['any'] : S[f].filter(k => k !== 'any').concat(v).slice(-MAX[f]);
