@@ -67,7 +67,7 @@
   const chips = (f, o) => `<div class="exm-chips">${Object.entries(o).map(([k, t]) => `<button type="button" data-a="chip" data-f="${f}" data-v="${k}" aria-pressed="${[].concat(S[f]).includes(k)}">${t}</button>`).join('')}</div>`;
   const checks = o => `<div class="exm-checks">${o.map(([f, text]) => `<label><input type="checkbox" data-f="${f}"${S[f] ? ' checked' : ''}><span>${text}</span></label>`).join('')}</div>`;
   const err = '<p class="exm-err" role="alert"></p>';
-  const PRIVACY = '<details class="exm-privacy"><summary>개인정보 안내</summary>구글에서 이메일 주소, 이름, 프로필 사진을 받아요. 같은 사람인지 확인하는 데만 쓰고 다른 사람에게는 보이지 않아요. 다른 사람에게는 책과 쪽지, 별명만 보여요. 둔 책은 ‘내 책 보기’에서 언제든 거둘 수 있어요. 그러면 쪽지와 별명은 사라지고, 이미 받아 간 사람에게는 책 제목과 지은이만 남아요. 로그인 기록까지 지우고 싶으면 인스타그램 @parallax.note 로 알려 주세요. 기록은 Supabase 서버에 보관해요.</details>';
+  const PRIVACY = '<details class="exm-privacy"><summary>개인정보 안내</summary>구글에서 이메일 주소, 이름, 프로필 사진을 받아요. 같은 사람인지 확인하는 데만 쓰고 다른 사람에게는 보이지 않아요. 다른 사람에게는 책과 쪽지, 별명만 보여요. 둔 책은 ‘내 책 보기’에서 언제든 삭제할 수 있어요. 그러면 쪽지와 별명은 사라지고, 이미 받아 간 사람에게는 책 제목과 지은이만 남아요. 로그인 기록까지 지우고 싶으면 인스타그램 @parallax.note 로 알려 주세요. 기록은 Supabase 서버에 보관해요.</details>';
   const HELLO = '<h3 tabindex="-1">두고 가도, 받아 가도 좋아요</h3>';
   const TAKE = '누군가 두고 간 책 중에서 나에게 맞는 한 권을 골라 드려요.', GIVE = '좋아하는 책을 두고 가요.', LIMIT = '하루에 세 권까지 둘 수 있어요.';
   const how = `<ul class="exm-how"><li><b>받기</b>${TAKE}</li><li><b>두기</b>${GIVE} ${LIMIT}</li></ul><p>하나만 해도 괜찮아요.</p>`;
@@ -140,8 +140,8 @@
       const m = S.me; if (!m) return `${step('', 'guide')}<h3 tabindex="-1">내 책</h3><p>불러오고 있어요…</p>${err}`;
       const told = S.told; S.told = '';
       return `${step('', 'guide')}<h3 tabindex="-1">내 책</h3>${told ? `<p class="exm-ok" role="status">${told}</p>` : ''}${err}
-        <section><h4>받은 책 ${m.got.length}권</h4>${m.got.length ? `<ul class="exm-list">${m.got.map(b => row(b, b.gone ? '둔 사람이 거두어 간 책' : `${note(b)}${esc(b.name)} 님`, `<span class="exm-two">${lookup(b, '찾아보기')}${b.gone ? '' : `<button type="button" class="is-quiet" data-a="report" data-v="${b.id}">불편해요</button>`}</span>`)).join('')}</ul>` : '<p>아직 받은 책이 없어요. ‘책 받기’를 누르면 한 권 꺼내 드려요.</p>'}</section>
-        <section><h4>둔 책 ${m.left.length}권</h4>${m.left.length ? `<ul class="exm-list">${m.left.map(b => row(b, `${note(b)}${b.taken ? `${b.taken}명이 받아 갔어요` : '아직 기다리는 중'}`, `<button type="button" data-a="back" data-v="${b.id}">거두기</button>`)).join('')}</ul>` : '<p>아직 둔 책이 없어요.</p>'}</section>
+        <section><h4>받은 책 ${m.got.length}권</h4>${m.got.length ? `<ul class="exm-list">${m.got.map(b => row(b, b.gone ? '둔 사람이 삭제한 책' : `${note(b)}${esc(b.name)} 님`, `<span class="exm-two">${lookup(b, '찾아보기')}${b.gone ? '' : `<button type="button" class="is-quiet" data-a="report" data-v="${b.id}">불편해요</button>`}</span>`)).join('')}</ul>` : '<p>아직 받은 책이 없어요. ‘책 받기’를 누르면 한 권 꺼내 드려요.</p>'}</section>
+        <section><h4>둔 책 ${m.left.length}권</h4>${m.left.length ? `<ul class="exm-list">${m.left.map(b => row(b, `${note(b)}${b.taken ? `${b.taken}명이 받아 갔어요` : '아직 기다리는 중'}`, `<button type="button" data-a="back" data-v="${b.id}">삭제하기</button>`)).join('')}</ul>` : '<p>아직 둔 책이 없어요.</p>'}</section>
         <div class="exm-links"><button type="button" data-a="logout">로그아웃</button></div>`;
     },
     owner: () => `${step('', 'guide')}<h3 tabindex="-1">들어온 책 관리</h3>
@@ -204,7 +204,7 @@
   function found() {
     const { total, books } = S.all, box = $('.exm-found'); if (!box) return;
     box.innerHTML = !books.length ? '<p>찾는 책이 없어요.</p>' : `<h4>${total}권${total > books.length ? ` 가운데 최근 ${books.length}권` : ''}</h4><ul class="exm-list">${books.map(b => row(b, `${note(b)}${esc(b.name)} 님, ${b.taken}명이 받음${b.hidden ? ', 가림' : ''}${b.reports ? `<br><b class="exm-bad">${b.reports}명이 불편하다고 알렸어요</b>` : ''}`,
-      `<span class="exm-two">${b.reports ? `<button type="button" data-a="hide" data-to="0" data-v="${b.id}">괜찮아요</button>` : ''}<button type="button" data-a="hide" data-to="${b.hidden ? 0 : 1}" data-v="${b.id}">${b.hidden ? '보이기' : '가리기'}</button><button type="button" class="is-danger" data-a="erase" data-v="${b.id}">지우기</button></span>`, b.hidden ? 'is-hidden' : '')).join('')}</ul>`;
+      `<span class="exm-two">${b.reports ? `<button type="button" data-a="hide" data-to="0" data-v="${b.id}">괜찮아요</button>` : ''}<button type="button" data-a="hide" data-to="${b.hidden ? 0 : 1}" data-v="${b.id}">${b.hidden ? '보이기' : '가리기'}</button><button type="button" class="is-danger" data-a="erase" data-v="${b.id}">삭제하기</button></span>`, b.hidden ? 'is-hidden' : '')).join('')}</ul>`;
   }
 
   // 오늘 몫을 다 쓴 일은 누르기 전에 알려 준다. 다 적고 나서 거절당하면 허탈하다
@@ -376,7 +376,7 @@
         catch (_) { b.outerHTML = `<input readonly value="${esc(store.link())}" aria-label="책 나눔함 주소">`; const i = $('.exm-body input'); i.focus(); i.select(); }
       },
       back: async () => {
-        if (!sure(b, '정말 거둘까요?')) return;
+        if (!sure(b, '정말 삭제할까요?')) return;
         b.disabled = true;
         try { await store.takeBack(+v); S.me = null; show('mine'); } catch (x) { fail(x.message); b.disabled = false; }
       },
@@ -390,7 +390,7 @@
         try { const to = b.dataset.to === '1'; await store.ownerHide(it.id, to); it.hidden = to; it.reports = 0; found(); } catch (x) { fail(x.message); b.disabled = false; }
       },
       erase: async () => {
-        if (!sure(b, '정말 지워요')) return;
+        if (!sure(b, '정말 삭제할까요?')) return;
         b.disabled = true;
         try { await store.ownerDelete(+v); S.all.books = S.all.books.filter(x => String(x.id) !== v); S.all.total -= 1; found(); } catch (x) { fail(x.message); b.disabled = false; }
       },
